@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HH Goa 2026 | Frame & ID Card Generator</title>
+    
+    <!-- Meta tags for SEO & Link Preview -->
+    <meta name="description" content="Generate your custom branded PFP frame or Builder ID Card for HH Goa 2026. Customize, download, and share it on X instantly.">
+    <meta name="theme-color" content="#0F081D">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+    
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- heic2any CDN for iPhone HEIC photo conversion -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/heic2any/0.0.4/heic2any.min.js"></script>
+</head>
+<body>
+    <!-- Background Glows -->
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    <div class="bg-glow bg-glow-3"></div>
+
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="brand">
+                <span class="live-dot"></span>
+                <span class="brand-sub">Hacker House</span>
+                <h1 class="brand-title">GOA 2026</h1>
+            </div>
+            <div class="subtitle">BUILDER PROFILE GENERATOR</div>
+        </header>
+
+        <!-- Main Content Grid -->
+        <main class="generator-grid">
+            <!-- Left Side: Interactive Preview Canvas -->
+            <section class="preview-card glass-panel">
+                <h2 class="section-title">Live Preview</h2>
+                
+                <div class="canvas-container">
+                    <canvas id="previewCanvas"></canvas>
+                    <div id="canvasPlaceholder" class="canvas-placeholder">
+                        <svg class="placeholder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                            <circle cx="8.5" cy="8.5" r="1.5" />
+                            <polyline points="21 15 16 10 5 21" />
+                        </svg>
+                        <p>Upload a photo to see the live generator preview</p>
+                    </div>
+                </div>
+
+                <!-- Position / Controls below canvas -->
+                <div id="positionControls" class="position-controls hidden">
+                    <div class="control-row">
+                        <label for="zoomSlider">Zoom Image</label>
+                        <div class="slider-wrapper">
+                            <input type="range" id="zoomSlider" min="0.1" max="3" step="0.01" value="1">
+                            <span id="zoomVal" class="value-badge">1.0x</span>
+                        </div>
+                    </div>
+                    <div class="control-row">
+                        <label for="rotateSlider">Rotate Image</label>
+                        <div class="slider-wrapper">
+                            <input type="range" id="rotateSlider" min="-180" max="180" step="1" value="0">
+                            <span id="rotateVal" class="value-badge">0°</span>
+                        </div>
+                    </div>
+                    <p class="instruction-tip">
+                        <svg class="tip-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                        </svg>
+                        Tip: Drag your mouse/finger on the preview to reposition the photo
+                    </p>
+                </div>
+            </section>
+
+            <!-- Right Side: Action Control Panel -->
+            <section class="control-card glass-panel">
+                <!-- Tab Selector -->
+                <div class="tab-container">
+                    <button class="tab-btn active" id="tabA" data-format="A">
+                        <span class="tab-num">01</span>
+                        <span class="tab-label">PFP Frame</span>
+                    </button>
+                    <button class="tab-btn" id="tabB" data-format="B">
+                        <span class="tab-num">02</span>
+                        <span class="tab-label">Builder ID Card</span>
+                    </button>
+                </div>
+
+                <div class="panel-body">
+                    <!-- Step 1: Upload (Always visible) -->
+                    <div class="form-group">
+                        <label class="input-label">1. Upload Your Photo</label>
+                        <div class="upload-zone" id="uploadZone">
+                            <input type="file" id="fileInput" accept="image/*,.heic" class="hidden-input">
+                            <div class="upload-prompt">
+                                <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+                                </svg>
+                                <span class="upload-title">Drag & drop photo here</span>
+                                <span class="upload-subtitle">Supports JPG, PNG, WEBP, or HEIC (from iPhone)</span>
+                                <button type="button" class="btn btn-secondary btn-sm" id="browseBtn">Browse Files</button>
+                            </div>
+                            <div class="upload-success hidden" id="uploadSuccess">
+                                <svg class="success-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                    <polyline points="20 6 9 17 4 12" />
+                                </svg>
+                                <span id="fileNameText">photo.jpg loaded</span>
+                                <button type="button" class="btn btn-outline-danger btn-xs" id="removePhotoBtn">Change</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Customization Inputs (Conditional fields based on Tab B) -->
+                    <div id="dynamicInputs" class="dynamic-inputs hidden-fields">
+                        <label class="input-label">2. Custom Details</label>
+                        
+                        <!-- Name -->
+                        <div class="form-group">
+                            <label for="userName">Name / Alias</label>
+                            <input type="text" id="userName" maxlength="25" placeholder="Enter your name" class="text-input">
+                        </div>
+
+                        <!-- Stack / Role Selection -->
+                        <div class="form-group">
+                            <label for="userStack">Primary Stack / Role</label>
+                            <select id="userStack" class="select-input">
+                                <option value="Frontend Wizard">Frontend Wizard</option>
+                                <option value="Rust / Backend Dev">Rust / Backend Dev</option>
+                                <option value="Solidity / Smart Contracts">Solidity Smart Contracts</option>
+                                <option value="AI / ML Engineer">AI / ML Engineer</option>
+                                <option value="UI/UX Product Designer">UI/UX Product Designer</option>
+                                <option value="DeFi Degen / Quant">DeFi Degen / Quant</option>
+                                <option value="Fullstack Generalist">Fullstack Generalist</option>
+                            </select>
+                        </div>
+
+                        <!-- Builder Title Generator -->
+                        <div class="form-group">
+                            <div class="label-row">
+                                <label for="builderTitle">Hacker Title</label>
+                                <button type="button" class="btn-text" id="regenerateTitleBtn">
+                                    <svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+                                    </svg>
+                                    Re-roll
+                                </button>
+                            </div>
+                            <input type="text" id="builderTitle" maxlength="30" placeholder="e.g. Neural Wavesurfer" class="text-input" readonly>
+                        </div>
+                    </div>
+
+                    <!-- Output & Export Options -->
+                    <div class="export-zone">
+                        <button type="button" class="btn btn-primary btn-block" id="downloadBtn" disabled>
+                            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+                            </svg>
+                            Download High-Res Graphic
+                        </button>
+                        
+                        <button type="button" class="btn btn-share btn-block" id="shareBtn" disabled>
+                            <!-- Custom X / Twitter SVG Logo -->
+                            <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                            </svg>
+                            Share on X (#FrameInGoa)
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer>
+            <p>HH Goa 2026 Shortlisting Task | Crafted with 🌊 for builders</p>
+        </footer>
+    </div>
+
+    <!-- Javascript -->
+    <script src="app.js"></script>
+</body>
+</html>

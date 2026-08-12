@@ -1,0 +1,777 @@
+// State Management
+let state = {
+    image: null,
+    imageType: '',
+    fileName: '',
+    isDragging: false,
+    startX: 0,
+    startY: 0,
+    offsetX: 0,
+    offsetY: 0,
+    zoom: 1.0,
+    rotation: 0,
+    format: 'A', // 'A' or 'B'
+    userName: '',
+    userStack: 'Frontend Wizard',
+    builderTitle: ''
+};
+
+// Config Constants
+const ADJECTIVES = {
+    "Frontend Wizard": ["Pixel", "Reactive", "Vibrant", "CSS", "Fluid", "Dynamic", "Synthwave", "Cyber", "Glitch", "Vector"],
+    "Rust / Backend Dev": ["Rusty", "Concurrent", "Safety", "Kernel", "Compiler", "Asynchronous", "Ironclad", "Wasm", "LowLevel", "Threaded"],
+    "Solidity / Smart Contracts": ["Gasless", "Immutable", "Decentralized", "EVM", "ZeroKnowledge", "Consensus", "Cryptographic", "Trustless", "DeFi"],
+    "AI / ML Engineer": ["Neural", "Tensor", "Stochastic", "Generative", "Algorithmic", "Deep", "Cognitive", "Gradient", "Synaptic", "Predictive"],
+    "UI/UX Product Designer": ["Skeuomorphic", "Neomorphic", "Ergonomic", "Figma", "Chromatic", "Minimalist", "Tactile", "Fluid", "Spatial"],
+    "DeFi Degen / Quant": ["Yield", "Arbitrage", "Liquidity", "Leveraged", "Alpha", "Bullish", "Degenerate", "Flashloan", "Synthetic"],
+    "Fullstack Generalist": ["Omnipotent", "Polymorphic", "Hybrid", "Monolithic", "Distributed", "Omnipresent", "Serverless", "Stackless", "Universal"]
+};
+
+const NOUNS = [
+    "Surfer", "Beachcomber", "Hacker", "Gladiator", "Vandal", "Oracle", 
+    "Shaman", "Warden", "Voyager", "Ninja", "Crusader", "Nomad", 
+    "Architect", "Wizard", "Rider", "Mechanic", "Scout", "Slinger"
+];
+
+// Elements
+const el = {
+    canvas: document.getElementById('previewCanvas'),
+    canvasPlaceholder: document.getElementById('canvasPlaceholder'),
+    canvasContainer: document.querySelector('.canvas-container'),
+    fileInput: document.getElementById('fileInput'),
+    uploadZone: document.getElementById('uploadZone'),
+    browseBtn: document.getElementById('browseBtn'),
+    uploadSuccess: document.getElementById('uploadSuccess'),
+    fileNameText: document.getElementById('fileNameText'),
+    removePhotoBtn: document.getElementById('removePhotoBtn'),
+    positionControls: document.getElementById('positionControls'),
+    zoomSlider: document.getElementById('zoomSlider'),
+    zoomVal: document.getElementById('zoomVal'),
+    rotateSlider: document.getElementById('rotateSlider'),
+    rotateVal: document.getElementById('rotateVal'),
+    tabA: document.getElementById('tabA'),
+    tabB: document.getElementById('tabB'),
+    dynamicInputs: document.getElementById('dynamicInputs'),
+    userName: document.getElementById('userName'),
+    userStack: document.getElementById('userStack'),
+    builderTitle: document.getElementById('builderTitle'),
+    regenerateTitleBtn: document.getElementById('regenerateTitleBtn'),
+    downloadBtn: document.getElementById('downloadBtn'),
+    shareBtn: document.getElementById('shareBtn')
+};
+
+const ctx = el.canvas.getContext('2d');
+
+// Initialize
+function init() {
+    setupEventListeners();
+    generateHackerTitle();
+}
+
+// Event Listeners
+function setupEventListeners() {
+    // Tab switching
+    el.tabA.addEventListener('click', () => setFormat('A'));
+    el.tabB.addEventListener('click', () => setFormat('B'));
+
+    // Upload handling
+    el.browseBtn.addEventListener('click', () => el.fileInput.click());
+    el.fileInput.addEventListener('change', handleFileSelect);
+    
+    // Drag & Drop
+    el.uploadZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        el.uploadZone.classList.add('dragover');
+    });
+    el.uploadZone.addEventListener('dragleave', () => {
+        el.uploadZone.classList.remove('dragover');
+    });
+    el.uploadZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        el.uploadZone.classList.remove('dragover');
+        if (e.dataTransfer.files.length) {
+            processFile(e.dataTransfer.files[0]);
+        }
+    });
+
+    el.removePhotoBtn.addEventListener('click', removePhoto);
+
+    // Zoom & Rotate sliders
+    el.zoomSlider.addEventListener('input', (e) => {
+        state.zoom = parseFloat(e.target.value);
+        el.zoomVal.textContent = state.zoom.toFixed(1) + 'x';
+        draw();
+    });
+
+    el.rotateSlider.addEventListener('input', (e) => {
+        state.rotation = parseInt(e.target.value);
+        el.rotateVal.textContent = state.rotation + '°';
+        draw();
+    });
+
+    // Mouse and Touch dragging on Canvas
+    el.canvas.addEventListener('mousedown', dragStart);
+    window.addEventListener('mousemove', dragMove);
+    window.addEventListener('mouseup', dragEnd);
+
+    el.canvas.addEventListener('touchstart', dragStart, { passive: false });
+    window.addEventListener('touchmove', dragMove, { passive: false });
+    window.addEventListener('touchend', dragEnd);
+
+    // Form inputs
+    el.userName.addEventListener('input', (e) => {
+        state.userName = e.target.value;
+        draw();
+    });
+    el.userStack.addEventListener('change', (e) => {
+        state.userStack = e.target.value;
+        generateHackerTitle();
+        draw();
+    });
+    el.regenerateTitleBtn.addEventListener('click', () => {
+        generateHackerTitle();
+        draw();
+    });
+
+    // Export actions
+    el.downloadBtn.addEventListener('click', downloadImage);
+    el.shareBtn.addEventListener('click', shareOnX);
+}
+
+// Generate a random hacker title based on stack selection
+function generateHackerTitle() {
+    const list = ADJECTIVES[state.userStack] || ADJECTIVES["Fullstack Generalist"];
+    const adjective = list[Math.floor(Math.random() * list.length)];
+    const noun = NOUNS[Math.floor(Math.random() * NOUNS.length)];
+    state.builderTitle = `${adjective} ${noun}`;
+    el.builderTitle.value = state.builderTitle;
+}
+
+// Set formatting mode (Format A vs B)
+function setFormat(format) {
+    if (state.format === format) return;
+    state.format = format;
+
+    if (format === 'A') {
+        el.tabA.classList.add('active');
+        el.tabB.classList.remove('active');
+        el.dynamicInputs.classList.add('hidden-fields');
+        el.canvasContainer.classList.remove('format-b');
+    } else {
+        el.tabA.classList.remove('active');
+        el.tabB.classList.add('active');
+        el.dynamicInputs.classList.remove('hidden-fields');
+        el.canvasContainer.classList.add('format-b');
+    }
+
+    // Reset offsets when changing formats
+    state.offsetX = 0;
+    state.offsetY = 0;
+    state.zoom = 1.0;
+    el.zoomSlider.value = 1.0;
+    el.zoomVal.textContent = '1.0x';
+    state.rotation = 0;
+    el.rotateSlider.value = 0;
+    el.rotateVal.textContent = '0°';
+
+    draw();
+}
+
+// Handle local file selection
+function handleFileSelect(e) {
+    if (e.target.files.length) {
+        processFile(e.target.files[0]);
+    }
+}
+
+// File Processing (includes client-side HEIC conversion)
+async function processFile(file) {
+    state.fileName = file.name;
+    const isHEIC = file.name.toLowerCase().endsWith('.heic') || file.type === 'image/heic';
+    
+    // Show loading
+    el.fileNameText.textContent = "Processing image...";
+    el.fileNameText.style.color = "var(--cyan)";
+    el.uploadSuccess.classList.remove('hidden');
+    el.uploadZone.querySelector('.upload-prompt').classList.add('hidden');
+    
+    let imageBlob = file;
+
+    if (isHEIC) {
+        try {
+            if (typeof heic2any === 'undefined') {
+                throw new Error("HEIC converter library not loaded.");
+            }
+            const converted = await heic2any({
+                blob: file,
+                toType: 'image/jpeg',
+                quality: 0.8
+            });
+            imageBlob = Array.isArray(converted) ? converted[0] : converted;
+            state.fileName = file.name.replace(/\.[^/.]+$/, "") + ".jpg";
+        } catch (err) {
+            console.error("HEIC Conversion failed: ", err);
+            alert("Failed to process HEIC file. Please upload a standard JPG, PNG, or WEBP image.");
+            removePhoto();
+            return;
+        }
+    }
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+            state.image = img;
+            
+            // Set canvas size depending on format
+            updateCanvasDimensions();
+            
+            // Reset drag offsets
+            state.offsetX = 0;
+            state.offsetY = 0;
+            state.zoom = 1.0;
+            el.zoomSlider.value = 1.0;
+            el.zoomVal.textContent = '1.0x';
+            state.rotation = 0;
+            el.rotateSlider.value = 0;
+            el.rotateVal.textContent = '0°';
+
+            // Show canvas and enable buttons
+            el.canvas.style.display = 'block';
+            el.canvasPlaceholder.style.display = 'none';
+            el.positionControls.classList.remove('hidden');
+            el.downloadBtn.removeAttribute('disabled');
+            el.shareBtn.removeAttribute('disabled');
+            
+            // Update UI success text
+            el.fileNameText.textContent = state.fileName;
+            el.fileNameText.style.color = "var(--success)";
+            
+            draw();
+        };
+        img.src = e.target.result;
+    };
+    reader.readAsDataURL(imageBlob);
+}
+
+// Reset photo state
+function removePhoto() {
+    state.image = null;
+    state.fileName = '';
+    el.fileInput.value = '';
+    
+    el.canvas.style.display = 'none';
+    el.canvasPlaceholder.style.display = 'flex';
+    el.positionControls.classList.add('hidden');
+    el.uploadSuccess.classList.add('hidden');
+    el.uploadZone.querySelector('.upload-prompt').classList.remove('hidden');
+    el.downloadBtn.setAttribute('disabled', 'true');
+    el.shareBtn.setAttribute('disabled', 'true');
+}
+
+// Set internal canvas resolution based on selected format
+function updateCanvasDimensions() {
+    if (state.format === 'A') {
+        el.canvas.width = 1080;
+        el.canvas.height = 1080;
+    } else {
+        el.canvas.width = 1200;
+        el.canvas.height = 675;
+    }
+}
+
+// Drag & Drop / Pan photo triggers
+function dragStart(e) {
+    if (!state.image) return;
+    state.isDragging = true;
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    state.startX = clientX;
+    state.startY = clientY;
+    e.preventDefault();
+}
+
+function dragMove(e) {
+    if (!state.isDragging) return;
+    
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    
+    const dx = clientX - state.startX;
+    const dy = clientY - state.startY;
+
+    // Scale dragging speed with canvas preview ratio for a natural dragging feel
+    const rect = el.canvas.getBoundingClientRect();
+    const scaleFactorX = el.canvas.width / rect.width;
+    const scaleFactorY = el.canvas.height / rect.height;
+
+    state.offsetX += dx * scaleFactorX;
+    state.offsetY += dy * scaleFactorY;
+
+    state.startX = clientX;
+    state.startY = clientY;
+
+    draw();
+    e.preventDefault();
+}
+
+function dragEnd() {
+    state.isDragging = false;
+}
+
+// --- Drawing Engine ---
+function draw() {
+    if (!state.image) return;
+    
+    updateCanvasDimensions();
+    ctx.clearRect(0, 0, el.canvas.width, el.canvas.height);
+
+    if (state.format === 'A') {
+        drawFormatA();
+    } else {
+        drawFormatB();
+    }
+}
+
+// FORMAT A: PFP OVERLAY (1080x1080)
+function drawFormatA() {
+    const size = 1080;
+    
+    // 1. Draw User Photo Masked in a Circular frame
+    ctx.save();
+    
+    // Create Circle Mask
+    ctx.beginPath();
+    ctx.arc(size / 2, size / 2, 490, 0, Math.PI * 2);
+    ctx.closePath();
+    ctx.clip();
+    
+    // Draw Image with transforms (centered)
+    ctx.translate(size / 2, size / 2);
+    ctx.rotate(state.rotation * Math.PI / 180);
+    ctx.translate(state.offsetX, state.offsetY);
+    ctx.scale(state.zoom, state.zoom);
+    
+    // Fit photo cover-style
+    const imgRatio = state.image.width / state.image.height;
+    let drawW, drawH;
+    if (imgRatio > 1) {
+        drawH = 1000;
+        drawW = 1000 * imgRatio;
+    } else {
+        drawW = 1000;
+        drawH = 1000 / imgRatio;
+    }
+    
+    ctx.drawImage(state.image, -drawW / 2, -drawH / 2, drawW, drawH);
+    ctx.restore();
+
+    // 2. Draw Branded Overlay Graphics
+    // Outer Neon Ring Glow
+    ctx.save();
+    ctx.strokeStyle = '#00F2FE';
+    ctx.lineWidth = 14;
+    ctx.shadowColor = '#00F2FE';
+    ctx.shadowBlur = 25;
+    ctx.beginPath();
+    ctx.arc(size / 2, size / 2, 490, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    // Inner Glowing Ring
+    ctx.save();
+    ctx.strokeStyle = '#FF0844';
+    ctx.lineWidth = 6;
+    ctx.shadowColor = '#FF0844';
+    ctx.shadowBlur = 15;
+    ctx.beginPath();
+    ctx.arc(size / 2, size / 2, 475, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    // Tech Crosshairs and Corner Decorations (Programmatic Vector overlay)
+    drawCyberBrackets(size);
+
+    // 3. Draw Header Title Bar / Ribbon at bottom
+    ctx.save();
+    // Glassy Ribbon Background
+    const ribbonY = 880;
+    const ribbonH = 130;
+    const ribbonW = 760;
+    const ribbonX = (size - ribbonW) / 2;
+    
+    // Path for ribbon with diagonal cropped edges
+    ctx.beginPath();
+    ctx.moveTo(ribbonX + 25, ribbonY);
+    ctx.lineTo(ribbonX + ribbonW - 25, ribbonY);
+    ctx.lineTo(ribbonX + ribbonW, ribbonY + 25);
+    ctx.lineTo(ribbonX + ribbonW, ribbonY + ribbonH);
+    ctx.lineTo(ribbonX, ribbonY + ribbonH);
+    ctx.lineTo(ribbonX, ribbonY + 25);
+    ctx.closePath();
+    
+    ctx.fillStyle = 'rgba(15, 8, 29, 0.92)';
+    ctx.fill();
+    ctx.strokeStyle = '#00F2FE';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.restore();
+
+    // Ribbon Texts
+    ctx.save();
+    ctx.textAlign = 'center';
+    
+    // HH GOA Title
+    ctx.font = '900 48px "Orbitron", sans-serif';
+    ctx.fillStyle = '#FFFFFF';
+    ctx.shadowColor = 'rgba(0, 242, 254, 0.5)';
+    ctx.shadowBlur = 10;
+    ctx.fillText('HH GOA 2026', size / 2, ribbonY + 55);
+    
+    // BUILDER sub-header
+    ctx.font = '600 24px "Space Grotesk", monospace';
+    ctx.fillStyle = '#FFB199'; // Sunset Orange
+    ctx.letterSpacing = '8px';
+    ctx.fillText('BUILDER', size / 2 + 4, ribbonY + 98); // shift offset slightly for letterSpacing centering
+    ctx.restore();
+}
+
+// FORMAT B: BUILDER ID CARD (1200x675)
+function drawFormatB() {
+    const W = 1200;
+    const H = 675;
+
+    // 1. Draw Card Background
+    // Deep Space Purple
+    ctx.fillStyle = '#0a0514';
+    ctx.fillRect(0, 0, W, H);
+
+    // Technical Grid Lines
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
+    ctx.lineWidth = 1;
+    const gridSize = 45;
+    for (let x = 0; x < W; x += gridSize) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, H);
+        ctx.stroke();
+    }
+    for (let y = 0; y < H; y += gridSize) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(W, y);
+        ctx.stroke();
+    }
+
+    // Glowing Neon Diagonal Accent Bar on Right Side
+    ctx.save();
+    const grad = ctx.createLinearGradient(W - 80, 0, W, H);
+    grad.addColorStop(0, '#FF0844');
+    grad.addColorStop(0.5, '#7f00ff');
+    grad.addColorStop(1, '#00F2FE');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(W - 40, 0);
+    ctx.lineTo(W, 0);
+    ctx.lineTo(W, H);
+    ctx.lineTo(W - 120, H);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // 2. Draw Photo Bounding Box (Left Panel)
+    const photoX = 75;
+    const photoY = 80;
+    const photoW = 380;
+    const photoH = 515;
+
+    // User Photo Mask & Render
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(photoX, photoY, photoW, photoH);
+    ctx.closePath();
+    ctx.clip();
+
+    ctx.translate(photoX + photoW / 2, photoY + photoH / 2);
+    ctx.rotate(state.rotation * Math.PI / 180);
+    ctx.translate(state.offsetX, state.offsetY);
+    ctx.scale(state.zoom, state.zoom);
+
+    // Fit photo cover-style
+    const imgRatio = state.image.width / state.image.height;
+    const targetRatio = photoW / photoH;
+    let drawW, drawH;
+    
+    if (imgRatio > targetRatio) {
+        drawH = photoH;
+        drawW = photoH * imgRatio;
+    } else {
+        drawW = photoW;
+        drawH = photoW / imgRatio;
+    }
+
+    ctx.drawImage(state.image, -drawW / 2, -drawH / 2, drawW, drawH);
+    ctx.restore();
+
+    // Photo Box Border & Glow
+    ctx.save();
+    ctx.strokeStyle = '#00F2FE';
+    ctx.lineWidth = 4;
+    ctx.shadowColor = '#00F2FE';
+    ctx.shadowBlur = 12;
+    ctx.strokeRect(photoX, photoY, photoW, photoH);
+    ctx.restore();
+
+    // ID Photo Corner brackets
+    drawPhotoBrackets(photoX, photoY, photoW, photoH);
+
+    // 3. Right Panel - Badge Details
+    const detailsX = 510;
+    
+    // "HH GOA 2026" Brand Title
+    ctx.save();
+    const brandGrad = ctx.createLinearGradient(detailsX, 0, detailsX + 400, 0);
+    brandGrad.addColorStop(0, '#FFFFFF');
+    brandGrad.addColorStop(0.6, '#FFB199');
+    brandGrad.addColorStop(1, '#FF0844');
+    
+    ctx.font = '900 58px "Orbitron", sans-serif';
+    ctx.fillStyle = brandGrad;
+    ctx.fillText('HH GOA 2026', detailsX, 135);
+    
+    ctx.font = '600 15px "Space Grotesk", monospace';
+    ctx.fillStyle = '#00F2FE';
+    ctx.letterSpacing = '4px';
+    ctx.fillText('HACKER HOUSE // BUILDER PASS', detailsX, 170);
+    ctx.restore();
+
+    // Fields Divider
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(detailsX, 205);
+    ctx.lineTo(W - 180, 205);
+    ctx.stroke();
+
+    // Details Grid Layout
+    const startDetailsY = 250;
+    const rowHeight = 90;
+
+    // Field 1: Name
+    const nameVal = state.userName.trim() ? state.userName.toUpperCase() : "ANONYMOUS BUILDER";
+    drawBadgeField("NAME / ALIAS", nameVal, detailsX, startDetailsY, '#FFFFFF', '38px "Orbitron", sans-serif');
+
+    // Field 2: Primary Stack
+    drawBadgeField("PRIMARY STACK", state.userStack.toUpperCase(), detailsX, startDetailsY + rowHeight, '#FFB199', '22px "Space Grotesk", monospace');
+
+    // Field 3: Hacker Title
+    drawBadgeField("HACKER TITLE", state.builderTitle.toUpperCase(), detailsX, startDetailsY + (rowHeight * 2), '#00F2FE', '24px "Outfit", sans-serif');
+
+    // 4. Decorative Elements (QR code, barcode, dates)
+    // Dynamic Barcode
+    const barcodeX = W - 380;
+    const barcodeY = 535;
+    drawMockBarcode(barcodeX, barcodeY, 200, 60);
+
+    // Mock QR Code
+    const qrX = detailsX;
+    const qrY = 525;
+    drawMockQRCode(qrX, qrY, 70);
+
+    // Badge Serial & Location
+    ctx.save();
+    ctx.font = '500 12px "Space Grotesk", monospace';
+    ctx.fillStyle = '#9F97B0';
+    ctx.fillText('SERIAL // #HH-GOA-2026-' + getDeterministicHash(nameVal), qrX + 90, qrY + 20);
+    ctx.fillText('LOC // GOA, INDIA', qrX + 90, qrY + 40);
+    ctx.fillText('DATE // FEB 12-16, 2026', qrX + 90, qrY + 60);
+    ctx.restore();
+}
+
+// Helpers for Drawing Elements
+function drawBadgeField(label, value, x, y, valColor, valFont) {
+    ctx.save();
+    // Draw Label
+    ctx.font = '500 12px "Space Grotesk", monospace';
+    ctx.fillStyle = '#9F97B0'; // Grayish
+    ctx.letterSpacing = '2px';
+    ctx.fillText(label, x, y);
+
+    // Draw Value
+    ctx.font = valFont;
+    ctx.fillStyle = valColor;
+    ctx.fillText(value, x, y + 35);
+    ctx.restore();
+}
+
+function drawCyberBrackets(size) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(0, 242, 254, 0.4)';
+    ctx.lineWidth = 3;
+    const bracketSize = 40;
+    const pad = 90;
+
+    // Top-Left
+    ctx.beginPath();
+    ctx.moveTo(pad + bracketSize, pad);
+    ctx.lineTo(pad, pad);
+    ctx.lineTo(pad, pad + bracketSize);
+    ctx.stroke();
+
+    // Top-Right
+    ctx.beginPath();
+    ctx.moveTo(size - pad - bracketSize, pad);
+    ctx.lineTo(size - pad, pad);
+    ctx.lineTo(size - pad, pad + bracketSize);
+    ctx.stroke();
+
+    // Bottom-Left
+    ctx.beginPath();
+    ctx.moveTo(pad + bracketSize, size - pad);
+    ctx.lineTo(pad, size - pad);
+    ctx.lineTo(pad, size - pad - bracketSize);
+    ctx.stroke();
+
+    // Bottom-Right
+    ctx.beginPath();
+    ctx.moveTo(size - pad - bracketSize, size - pad);
+    ctx.lineTo(size - pad, size - pad);
+    ctx.lineTo(size - pad, size - pad - bracketSize);
+    ctx.stroke();
+    
+    ctx.restore();
+}
+
+function drawPhotoBrackets(x, y, w, h) {
+    ctx.save();
+    ctx.strokeStyle = '#FF0844';
+    ctx.lineWidth = 2;
+    const len = 20;
+    const pad = 10;
+
+    // Top-Left
+    ctx.beginPath();
+    ctx.moveTo(x + pad, y + pad + len);
+    ctx.lineTo(x + pad, y + pad);
+    ctx.lineTo(x + pad + len, y + pad);
+    ctx.stroke();
+
+    // Bottom-Right
+    ctx.beginPath();
+    ctx.moveTo(x + w - pad, y + h - pad - len);
+    ctx.lineTo(x + w - pad, y + h - pad);
+    ctx.lineTo(x + w - pad - len, y + h - pad);
+    ctx.stroke();
+    ctx.restore();
+}
+
+function drawMockBarcode(x, y, w, h) {
+    ctx.save();
+    ctx.fillStyle = '#FFFFFF';
+    
+    // Seeded random for consistent barcode lines
+    let currentX = x;
+    const seed = 42;
+    let nextRandom = () => {
+        let x = Math.sin(currentX) * 10000;
+        return x - Math.floor(x);
+    };
+
+    while (currentX < x + w) {
+        const lineW = Math.floor(nextRandom() * 4) + 1; // 1 to 4 px wide
+        const spaceW = Math.floor(nextRandom() * 5) + 1; // 1 to 5 px wide
+        ctx.fillRect(currentX, y, lineW, h);
+        currentX += lineW + spaceW;
+    }
+    
+    ctx.restore();
+}
+
+function drawMockQRCode(x, y, size) {
+    ctx.save();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(x, y, size, size);
+
+    ctx.fillStyle = '#0a0514'; // Background color inside QR
+    const border = 4;
+    ctx.fillRect(x + border, y + border, size - (border * 2), size - (border * 2));
+
+    // Draw standard three corner positioning squares
+    const sqSize = 18;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(x + border, y + border, sqSize, sqSize);
+    ctx.fillRect(x + size - border - sqSize, y + border, sqSize, sqSize);
+    ctx.fillRect(x + border, y + size - border - sqSize, sqSize, sqSize);
+
+    ctx.fillStyle = '#0a0514';
+    const innerSqSize = 10;
+    const offset = (sqSize - innerSqSize) / 2;
+    ctx.fillRect(x + border + offset, y + border + offset, innerSqSize, innerSqSize);
+    ctx.fillRect(x + size - border - sqSize + offset, y + border + offset, innerSqSize, innerSqSize);
+    ctx.fillRect(x + border + offset, y + size - border - sqSize + offset, innerSqSize, innerSqSize);
+
+    // Fill inner pixels randomly
+    ctx.fillStyle = '#FFFFFF';
+    const pSize = 3;
+    for (let px = x + border + sqSize; px < x + size - border; px += pSize) {
+        for (let py = y + border; py < y + size - border; py += pSize) {
+            // Avoid overlaying corner squares
+            const isLeftCol = px < x + border + sqSize + 4;
+            const isTopRow = py < y + border + sqSize + 4;
+            const isBottomRow = py > y + size - border - sqSize - 4;
+            if (isLeftCol && (isTopRow || isBottomRow)) continue;
+            if (px > x + size - border - sqSize - 4 && isTopRow) continue;
+
+            if (Math.random() > 0.55) {
+                ctx.fillRect(px, py, pSize, pSize);
+            }
+        }
+    }
+    ctx.restore();
+}
+
+// Generate simple hash based on user name for barcode look
+function getDeterministicHash(str) {
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+        hash = str.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    return Math.abs(hash).toString().substring(0, 5).padEnd(5, '0');
+}
+
+// Download Canvas Output
+function downloadImage() {
+    if (!state.image) return;
+
+    const dataUrl = el.canvas.toDataURL('image/png');
+    const nameSlug = state.userName.trim() ? state.userName.toLowerCase().replace(/[^a-z0-9]/g, '_') : 'builder';
+    const filename = `hh_goa_2026_${state.format === 'A' ? 'pfp' : 'badge'}_${nameSlug}.png`;
+
+    const link = document.createElement('a');
+    link.download = filename;
+    link.href = dataUrl;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+// Share on X
+function shareOnX() {
+    if (!state.image) return;
+
+    // Compose Tweet Content
+    const caption = `Just generated my HH Goa 2026 ${state.format === 'A' ? 'PFP Frame' : 'Builder Card'}! Let's build! 🌊🚀 %23FrameInGoa %23HHGoa`;
+    const shareUrl = window.location.href; // Will fallback to current browser URL
+    
+    const xIntent = `https://twitter.com/intent/tweet?text=${caption}&url=${encodeURIComponent(shareUrl)}`;
+    
+    // Note: Twitter web intents do not support attaching local canvas images programmatically.
+    // We open Twitter and remind the user to drag/upload their downloaded file.
+    window.open(xIntent, '_blank');
+    
+    // Alert prompt tip
+    alert("Twitter opened in a new tab! Please attach your downloaded image to make your post stand out on X! 🚀");
+}
+
+// Run
+window.addEventListener('DOMContentLoaded', init);
