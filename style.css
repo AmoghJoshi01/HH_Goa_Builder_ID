@@ -33,8 +33,8 @@
 }
 
 body {
-    background: linear-gradient(135deg, #041C0F 0%, #010E07 100%) var(--bg-dark);
-    background-attachment: fixed;
+    background: linear-gradient(rgba(4, 28, 15, 0.72), rgba(1, 14, 7, 0.85)), url('./Screenshot 2026-08-13 210225.png') no-repeat center center fixed;
+    background-size: cover;
     color: var(--text-primary);
     font-family: var(--font-sans);
     min-height: 100vh;
@@ -707,8 +707,7 @@ footer {
     left: 0;
     padding: 2rem;
     z-index: 999;
-    background: linear-gradient(rgba(4, 28, 15, 0.72), rgba(1, 14, 7, 0.85)), url('./Screenshot 2026-08-13 210225.png') no-repeat center center;
-    background-size: cover;
+    background: transparent;
 }
 
 .landing-graphics {
