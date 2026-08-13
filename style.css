@@ -697,25 +697,22 @@ footer {
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    min-height: 85vh;
-    width: 100%;
-    max-width: 800px;
-    margin: 0 auto;
+    min-height: 100vh;
+    width: 100vw;
+    max-width: 100%;
+    margin: 0;
     text-align: center;
-    position: relative;
+    position: fixed;
+    top: 0;
+    left: 0;
     padding: 2rem;
-    z-index: 10;
+    z-index: 999;
+    background: linear-gradient(rgba(4, 28, 15, 0.72), rgba(1, 14, 7, 0.85)), url('./Screenshot 2026-08-13 210225.png') no-repeat center center;
+    background-size: cover;
 }
 
 .landing-graphics {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    pointer-events: none;
-    z-index: -1;
-    overflow: hidden;
+    display: none;
 }
 
 .landing-sun {
