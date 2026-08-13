@@ -1,5 +1,11 @@
 import { put } from '@vercel/blob';
-import { kv } from '@vercel/kv';
+import { Redis } from '@upstash/redis';
+
+// Initialize Upstash Redis client with support for both Vercel KV and direct Upstash credentials
+const redis = new Redis({
+    url: process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || '',
+    token: process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN || '',
+});
 
 export default async function handler(req, res) {
     // Add CORS headers
@@ -26,6 +32,14 @@ export default async function handler(req, res) {
             return res.status(400).json({ error: 'Missing image data' });
         }
 
+        // Verify database credentials exist
+        if (!process.env.UPSTASH_REDIS_REST_URL && !process.env.KV_REST_API_URL) {
+            throw new Error('Database credentials (KV or Upstash Redis) are missing in environment variables.');
+        }
+        if (!process.env.BLOB_READ_WRITE_TOKEN) {
+            throw new Error('Vercel Blob storage write token is missing in environment variables.');
+        }
+
         // Generate a random unique ID for sharing (8 character base36 string)
         const shareId = Math.random().toString(36).substring(2, 10);
 
@@ -39,15 +53,15 @@ export default async function handler(req, res) {
             access: 'public',
         });
 
-        // Store mapping in Vercel KV (expires in 30 days to save space)
-        await kv.set(`share:${shareId}`, {
+        // Store mapping in Upstash Redis (expires in 30 days to save space)
+        await redis.set(`share:${shareId}`, {
             imageUrl: blob.url,
             name: name || 'Anonymous Builder'
         }, { ex: 30 * 24 * 60 * 60 }); // 30 days in seconds
 
         return res.status(200).json({ shareId });
     } catch (error) {
-        console.error('Error sharing image:', error);
-        return res.status(500).json({ error: 'Failed to share image' });
+        console.error('Error sharing image:', error.message || error);
+        return res.status(500).json({ error: 'Failed to share image', details: error.message });
     }
 }

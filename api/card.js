@@ -1,4 +1,10 @@
-import { kv } from '@vercel/kv';
+import { Redis } from '@upstash/redis';
+
+// Initialize Upstash Redis client with support for both Vercel KV and direct Upstash credentials
+const redis = new Redis({
+    url: process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || '',
+    token: process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN || '',
+});
 
 export default async function handler(req, res) {
     const { id } = req.query;
@@ -17,8 +23,13 @@ export default async function handler(req, res) {
     }
 
     try {
-        // Retrieve dynamic image URL from Vercel KV
-        const shareData = await kv.get(`share:${id}`);
+        // Verify database credentials exist
+        if (!process.env.UPSTASH_REDIS_REST_URL && !process.env.KV_REST_API_URL) {
+            throw new Error('Database credentials (KV or Upstash Redis) are missing in environment variables.');
+        }
+
+        // Retrieve dynamic image URL from Redis
+        const shareData = await redis.get(`share:${id}`);
 
         if (!shareData || !shareData.imageUrl) {
             // Redirect to home page if ID not found
@@ -73,7 +84,7 @@ export default async function handler(req, res) {
 </body>
 </html>`);
     } catch (error) {
-        console.error('Error rendering card preview:', error);
+        console.error('Error rendering card preview:', error.message || error);
         // Fallback redirection
         res.setHeader('Content-Type', 'text/html');
         return res.status(200).send(`
