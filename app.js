@@ -840,134 +840,124 @@ async function shareOnX() {
 // Run
 window.addEventListener('DOMContentLoaded', init);
 
-// Coconut Tree Drawing Helper (Yellow outlines only)
+// Coconut Tree Drawing Helper (Aesthetic Canary Yellow outlines)
 function drawCoconutTree(ctx, x, y, scale) {
     ctx.save();
     ctx.strokeStyle = '#FFDE4D';
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = 3.5;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.translate(x, y);
     ctx.scale(scale, scale);
 
-    // Trunk
+    // Trunk (Thick, smooth curve)
     ctx.beginPath();
-    ctx.moveTo(10, 100);
-    ctx.quadraticCurveTo(0, 50, 20, 0);
-    ctx.moveTo(25, 100);
-    ctx.quadraticCurveTo(15, 50, 25, 0);
+    ctx.moveTo(15, 90);
+    ctx.quadraticCurveTo(5, 45, 15, 5);
+    ctx.lineWidth = 5.5;
     ctx.stroke();
 
-    // Trunk lines (rings)
-    for (let i = 20; i < 90; i += 15) {
+    // Leaves (Stylized long droop lines with detailed frond offsets)
+    ctx.lineWidth = 2.5;
+    const leafRoots = [
+        { endX: -25, endY: -15, cpX: -10, cpY: -20 }, // leaf 1 (top-left)
+        { endX: -30, endY: 15,  cpX: -15, cpY: 0 },   // leaf 2 (mid-left)
+        { endX: 55,  endY: -5,  cpX: 35,  cpY: -15 },  // leaf 3 (top-right)
+        { endX: 45,  endY: 25,  cpX: 30,  cpY: 10 },   // leaf 4 (mid-right)
+        { endX: 10,  endY: -35, cpX: 12,  cpY: -25 }   // leaf 5 (center-top)
+    ];
+
+    leafRoots.forEach(l => {
+        // Main leaf stem
         ctx.beginPath();
-        ctx.moveTo(7 - (i * 0.05), i);
-        ctx.lineTo(21 - (i * 0.05), i - 3);
+        ctx.moveTo(15, 5);
+        ctx.quadraticCurveTo(l.cpX, l.cpY, l.endX, l.endY);
         ctx.stroke();
-    }
 
-    // Leaves originating from (22, 0)
-    const lx = 22;
-    const ly = 0;
+        // Draw small frond lines hanging off the stem for realistic palm texture
+        ctx.lineWidth = 1.5;
+        for (let t = 0.2; t <= 1.0; t += 0.15) {
+            // Get point coordinates along the quadratic curve stem
+            const px = (1 - t) * (1 - t) * 15 + 2 * (1 - t) * t * l.cpX + t * t * l.endX;
+            const py = (1 - t) * (1 - t) * 5 + 2 * (1 - t) * t * l.cpY + t * t * l.endY;
+            
+            // Draw short, angled drop line
+            ctx.beginPath();
+            ctx.moveTo(px, py);
+            ctx.lineTo(px - 3, py + 8);
+            ctx.stroke();
+        }
+        ctx.lineWidth = 2.5; // restore stem width
+    });
 
-    // Leaf 1: Top Left
+    // Coconuts at the base of the crown
     ctx.beginPath();
-    ctx.moveTo(lx, ly);
-    ctx.quadraticCurveTo(-10, -20, -35, -5);
-    ctx.quadraticCurveTo(-15, -5, lx, ly);
-    ctx.stroke();
-
-    // Leaf 2: Mid Left
-    ctx.beginPath();
-    ctx.moveTo(lx, ly);
-    ctx.quadraticCurveTo(-20, 10, -40, 30);
-    ctx.quadraticCurveTo(-15, 15, lx, ly);
-    ctx.stroke();
-
-    // Leaf 3: Top Right
-    ctx.beginPath();
-    ctx.moveTo(lx, ly);
-    ctx.quadraticCurveTo(45, -25, 60, -5);
-    ctx.quadraticCurveTo(35, -5, lx, ly);
-    ctx.stroke();
-
-    // Leaf 4: Mid Right
-    ctx.beginPath();
-    ctx.moveTo(lx, ly);
-    ctx.quadraticCurveTo(50, 15, 55, 35);
-    ctx.quadraticCurveTo(35, 12, lx, ly);
-    ctx.stroke();
-
-    // Leaf 5: Center Top
-    ctx.beginPath();
-    ctx.moveTo(lx, ly);
-    ctx.quadraticCurveTo(20, -40, 15, -55);
-    ctx.quadraticCurveTo(10, -35, lx, ly);
-    ctx.stroke();
-
-    // Coconuts
-    ctx.beginPath();
-    ctx.arc(15, ly + 5, 5, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(28, ly + 8, 4.5, 0, Math.PI * 2);
+    ctx.arc(8, 12, 5, 0, Math.PI * 2);
+    ctx.arc(20, 14, 5, 0, Math.PI * 2);
+    ctx.fillStyle = '#041C0F'; // solid mask to block out trunk behind it
+    ctx.fill();
     ctx.stroke();
 
     ctx.restore();
 }
 
-// Fishing Boat Drawing Helper (Yellow outlines only)
+// Fishing Boat Drawing Helper (Aesthetic Canary Yellow outlines)
 function drawFishingBoat(ctx, x, y, scale) {
     ctx.save();
     ctx.strokeStyle = '#FFDE4D';
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = 3.5;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.translate(x, y);
     ctx.scale(scale, scale);
 
-    // Hull
+    // Sleek curved Hull
     ctx.beginPath();
-    ctx.moveTo(0, 20);
-    ctx.lineTo(60, 20);
-    ctx.lineTo(50, 35);
-    ctx.lineTo(10, 35);
+    ctx.moveTo(0, 15);
+    ctx.quadraticCurveTo(30, 28, 60, 15); // curved bottom
+    ctx.lineTo(52, 28);
+    ctx.lineTo(8, 28);
     ctx.closePath();
     ctx.stroke();
 
-    // Mast
+    // Mast (thin vertical guide line)
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(32, 20);
-    ctx.lineTo(32, -25);
+    ctx.moveTo(30, 17);
+    ctx.lineTo(30, -25);
     ctx.stroke();
 
-    // Sails
+    // Wind-blown Main Sail (smooth bezier/quadratic curve)
+    ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.moveTo(34, -20);
-    ctx.lineTo(55, 15);
-    ctx.lineTo(34, 15);
+    ctx.moveTo(32, -22);
+    ctx.quadraticCurveTo(50, -5, 52, 10);
+    ctx.lineTo(32, 10);
     ctx.closePath();
     ctx.stroke();
 
+    // Wind-blown Jib Sail (front sail)
     ctx.beginPath();
-    ctx.moveTo(30, -15);
-    ctx.quadraticCurveTo(15, 0, 10, 15);
-    ctx.lineTo(30, 15);
+    ctx.moveTo(28, -17);
+    ctx.quadraticCurveTo(12, -2, 10, 10);
+    ctx.lineTo(28, 10);
     ctx.closePath();
     ctx.stroke();
 
-    // Flag
+    // Flag on top of mast
     ctx.beginPath();
-    ctx.moveTo(32, -25);
-    ctx.lineTo(42, -22);
-    ctx.lineTo(32, -19);
+    ctx.moveTo(30, -25);
+    ctx.lineTo(40, -22);
+    ctx.lineTo(30, -19);
     ctx.stroke();
 
-    // Wave lines below the boat
+    // Wave lines below the boat (smooth ripples)
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(-10, 39);
-    ctx.quadraticCurveTo(15, 34, 40, 39);
-    ctx.quadraticCurveTo(60, 34, 80, 39);
+    ctx.moveTo(-15, 34);
+    ctx.quadraticCurveTo(5, 30, 25, 34);
+    ctx.quadraticCurveTo(45, 38, 65, 34);
+    ctx.quadraticCurveTo(80, 30, 95, 34);
     ctx.stroke();
 
     ctx.restore();
