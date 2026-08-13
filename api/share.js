@@ -36,9 +36,6 @@ export default async function handler(req, res) {
         if (!process.env.UPSTASH_REDIS_REST_URL && !process.env.KV_REST_API_URL) {
             throw new Error('Database credentials (KV or Upstash Redis) are missing in environment variables.');
         }
-        if (!process.env.BLOB_READ_WRITE_TOKEN) {
-            throw new Error('Vercel Blob storage write token is missing in environment variables.');
-        }
 
         // Generate a random unique ID for sharing (8 character base36 string)
         const shareId = Math.random().toString(36).substring(2, 10);
