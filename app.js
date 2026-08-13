@@ -57,7 +57,10 @@ const el = {
     builderTitle: document.getElementById('builderTitle'),
     regenerateTitleBtn: document.getElementById('regenerateTitleBtn'),
     downloadBtn: document.getElementById('downloadBtn'),
-    shareBtn: document.getElementById('shareBtn')
+    shareBtn: document.getElementById('shareBtn'),
+    landingView: document.getElementById('landingView'),
+    builderView: document.getElementById('builderView'),
+    startBuilderBtn: document.getElementById('startBuilderBtn')
 };
 
 const ctx = el.canvas.getContext('2d');
@@ -70,6 +73,13 @@ function init() {
 
 // Event Listeners
 function setupEventListeners() {
+    // Start button on landing page
+    el.startBuilderBtn.addEventListener('click', () => {
+        el.landingView.classList.add('hidden');
+        el.builderView.classList.remove('hidden');
+        draw();
+    });
+
     // Tab switching
     el.tabA.addEventListener('click', () => setFormat('A'));
     el.tabB.addEventListener('click', () => setFormat('B'));
@@ -367,23 +377,19 @@ function drawFormatA() {
     ctx.restore();
 
     // 2. Draw Branded Overlay Graphics
-    // Outer Neon Ring Glow
+    // Outer Deep Ocean Blue Ring
     ctx.save();
-    ctx.strokeStyle = '#00F2FE';
+    ctx.strokeStyle = '#0A243F';
     ctx.lineWidth = 14;
-    ctx.shadowColor = '#00F2FE';
-    ctx.shadowBlur = 25;
     ctx.beginPath();
     ctx.arc(size / 2, size / 2, 490, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
 
-    // Inner Glowing Ring
+    // Inner Bougainvillea Magenta Ring
     ctx.save();
-    ctx.strokeStyle = '#FF0844';
+    ctx.strokeStyle = '#D9267C';
     ctx.lineWidth = 6;
-    ctx.shadowColor = '#FF0844';
-    ctx.shadowBlur = 15;
     ctx.beginPath();
     ctx.arc(size / 2, size / 2, 475, 0, Math.PI * 2);
     ctx.stroke();
@@ -394,7 +400,7 @@ function drawFormatA() {
 
     // 3. Draw Header Title Bar / Ribbon at bottom
     ctx.save();
-    // Glassy Ribbon Background
+    // Glassy Ribbon Background (Warm Porto Yellow Tint)
     const ribbonY = 880;
     const ribbonH = 130;
     const ribbonW = 760;
@@ -410,10 +416,10 @@ function drawFormatA() {
     ctx.lineTo(ribbonX, ribbonY + 25);
     ctx.closePath();
     
-    ctx.fillStyle = 'rgba(15, 8, 29, 0.92)';
+    ctx.fillStyle = 'rgba(250, 245, 214, 0.95)';
     ctx.fill();
-    ctx.strokeStyle = '#00F2FE';
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#0A243F';
+    ctx.lineWidth = 4;
     ctx.stroke();
     ctx.restore();
 
@@ -421,16 +427,14 @@ function drawFormatA() {
     ctx.save();
     ctx.textAlign = 'center';
     
-    // HH GOA Title
+    // HH GOA Title (Deep Ocean Blue)
     ctx.font = '900 48px "Orbitron", sans-serif';
-    ctx.fillStyle = '#FFFFFF';
-    ctx.shadowColor = 'rgba(0, 242, 254, 0.5)';
-    ctx.shadowBlur = 10;
+    ctx.fillStyle = '#0A243F';
     ctx.fillText('HH GOA 2026', size / 2, ribbonY + 55);
     
-    // BUILDER sub-header
+    // BUILDER sub-header (Palm Canopy Green)
     ctx.font = '600 24px "Space Grotesk", monospace';
-    ctx.fillStyle = '#FFB199'; // Sunset Orange
+    ctx.fillStyle = '#15803D';
     ctx.letterSpacing = '8px';
     ctx.fillText('BUILDER', size / 2 + 4, ribbonY + 98); // shift offset slightly for letterSpacing centering
     ctx.restore();
@@ -442,12 +446,15 @@ function drawFormatB() {
     const H = 675;
 
     // 1. Draw Card Background
-    // Deep Space Purple
-    ctx.fillStyle = '#0a0514';
+    // Porto Yellow (tinted) gradient
+    const cardGrad = ctx.createLinearGradient(0, 0, W, H);
+    cardGrad.addColorStop(0, '#FAF5D6');
+    cardGrad.addColorStop(1, '#FFFEEB');
+    ctx.fillStyle = cardGrad;
     ctx.fillRect(0, 0, W, H);
 
-    // Technical Grid Lines
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
+    // Technical Grid Lines (Deep Ocean Blue)
+    ctx.strokeStyle = 'rgba(10, 36, 63, 0.04)';
     ctx.lineWidth = 1;
     const gridSize = 45;
     for (let x = 0; x < W; x += gridSize) {
@@ -463,12 +470,11 @@ function drawFormatB() {
         ctx.stroke();
     }
 
-    // Glowing Neon Diagonal Accent Bar on Right Side
+    // Diagonal Accent Bar on Right Side (Magenta to Palm Green)
     ctx.save();
     const grad = ctx.createLinearGradient(W - 80, 0, W, H);
-    grad.addColorStop(0, '#FF0844');
-    grad.addColorStop(0.5, '#7f00ff');
-    grad.addColorStop(1, '#00F2FE');
+    grad.addColorStop(0, '#D9267C'); // Bougainvillea Magenta
+    grad.addColorStop(1, '#15803D'); // Palm Canopy Green
     ctx.fillStyle = grad;
     ctx.beginPath();
     ctx.moveTo(W - 40, 0);
@@ -513,12 +519,10 @@ function drawFormatB() {
     ctx.drawImage(state.image, -drawW / 2, -drawH / 2, drawW, drawH);
     ctx.restore();
 
-    // Photo Box Border & Glow
+    // Photo Box Border (Deep Ocean Blue)
     ctx.save();
-    ctx.strokeStyle = '#00F2FE';
+    ctx.strokeStyle = '#0A243F';
     ctx.lineWidth = 4;
-    ctx.shadowColor = '#00F2FE';
-    ctx.shadowBlur = 12;
     ctx.strokeRect(photoX, photoY, photoW, photoH);
     ctx.restore();
 
@@ -528,25 +532,20 @@ function drawFormatB() {
     // 3. Right Panel - Badge Details
     const detailsX = 510;
     
-    // "HH GOA 2026" Brand Title
+    // "HH GOA 2026" Brand Title (Deep Ocean Blue)
     ctx.save();
-    const brandGrad = ctx.createLinearGradient(detailsX, 0, detailsX + 400, 0);
-    brandGrad.addColorStop(0, '#FFFFFF');
-    brandGrad.addColorStop(0.6, '#FFB199');
-    brandGrad.addColorStop(1, '#FF0844');
-    
     ctx.font = '900 58px "Orbitron", sans-serif';
-    ctx.fillStyle = brandGrad;
+    ctx.fillStyle = '#0A243F';
     ctx.fillText('HH GOA 2026', detailsX, 135);
     
     ctx.font = '600 15px "Space Grotesk", monospace';
-    ctx.fillStyle = '#00F2FE';
+    ctx.fillStyle = '#15803D'; // Palm Canopy Green
     ctx.letterSpacing = '4px';
     ctx.fillText('HACKER HOUSE // BUILDER PASS', detailsX, 170);
     ctx.restore();
 
     // Fields Divider
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+    ctx.strokeStyle = 'rgba(10, 36, 63, 0.12)';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(detailsX, 205);
@@ -557,15 +556,15 @@ function drawFormatB() {
     const startDetailsY = 250;
     const rowHeight = 90;
 
-    // Field 1: Name
+    // Field 1: Name (Deep Ocean Blue)
     const nameVal = state.userName.trim() ? state.userName.toUpperCase() : "ANONYMOUS BUILDER";
-    drawBadgeField("NAME / ALIAS", nameVal, detailsX, startDetailsY, '#FFFFFF', '38px "Orbitron", sans-serif');
+    drawBadgeField("NAME / ALIAS", nameVal, detailsX, startDetailsY, '#0A243F', '38px "Orbitron", sans-serif');
 
-    // Field 2: Primary Stack
-    drawBadgeField("PRIMARY STACK", state.userStack.toUpperCase(), detailsX, startDetailsY + rowHeight, '#FFB199', '22px "Space Grotesk", monospace');
+    // Field 2: Primary Stack (Palm Canopy Green)
+    drawBadgeField("PRIMARY STACK", state.userStack.toUpperCase(), detailsX, startDetailsY + rowHeight, '#15803D', '22px "Space Grotesk", monospace');
 
-    // Field 3: Hacker Title
-    drawBadgeField("HACKER TITLE", state.builderTitle.toUpperCase(), detailsX, startDetailsY + (rowHeight * 2), '#00F2FE', '24px "Outfit", sans-serif');
+    // Field 3: Hacker Title (Bougainvillea Magenta)
+    drawBadgeField("HACKER TITLE", state.builderTitle.toUpperCase(), detailsX, startDetailsY + (rowHeight * 2), '#D9267C', '24px "Outfit", sans-serif');
 
     // 4. Decorative Elements (QR code, barcode, dates)
     // Dynamic Barcode
@@ -581,7 +580,7 @@ function drawFormatB() {
     // Badge Serial & Location
     ctx.save();
     ctx.font = '500 12px "Space Grotesk", monospace';
-    ctx.fillStyle = '#9F97B0';
+    ctx.fillStyle = '#475569';
     ctx.fillText('SERIAL // #HH-GOA-2026-' + getDeterministicHash(nameVal), qrX + 90, qrY + 20);
     ctx.fillText('LOC // GOA, INDIA', qrX + 90, qrY + 40);
     ctx.fillText('DATE // FEB 12-16, 2026', qrX + 90, qrY + 60);
@@ -593,7 +592,7 @@ function drawBadgeField(label, value, x, y, valColor, valFont) {
     ctx.save();
     // Draw Label
     ctx.font = '500 12px "Space Grotesk", monospace';
-    ctx.fillStyle = '#9F97B0'; // Grayish
+    ctx.fillStyle = '#585068'; // Grayish
     ctx.letterSpacing = '2px';
     ctx.fillText(label, x, y);
 
@@ -606,7 +605,7 @@ function drawBadgeField(label, value, x, y, valColor, valFont) {
 
 function drawCyberBrackets(size) {
     ctx.save();
-    ctx.strokeStyle = 'rgba(0, 242, 254, 0.4)';
+    ctx.strokeStyle = 'rgba(10, 36, 63, 0.22)';
     ctx.lineWidth = 3;
     const bracketSize = 40;
     const pad = 90;
@@ -644,7 +643,7 @@ function drawCyberBrackets(size) {
 
 function drawPhotoBrackets(x, y, w, h) {
     ctx.save();
-    ctx.strokeStyle = '#FF0844';
+    ctx.strokeStyle = '#D9267C';
     ctx.lineWidth = 2;
     const len = 20;
     const pad = 10;
@@ -667,7 +666,7 @@ function drawPhotoBrackets(x, y, w, h) {
 
 function drawMockBarcode(x, y, w, h) {
     ctx.save();
-    ctx.fillStyle = '#FFFFFF';
+    ctx.fillStyle = '#0A243F';
     
     // Seeded random for consistent barcode lines
     let currentX = x;
@@ -689,40 +688,51 @@ function drawMockBarcode(x, y, w, h) {
 
 function drawMockQRCode(x, y, size) {
     ctx.save();
+    // Base is white
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(x, y, size, size);
 
-    ctx.fillStyle = '#0a0514'; // Background color inside QR
-    const border = 4;
-    ctx.fillRect(x + border, y + border, size - (border * 2), size - (border * 2));
-
-    // Draw standard three corner positioning squares
+    // Markers/pattern: #0A243F
+    ctx.fillStyle = '#0A243F';
+    
     const sqSize = 18;
-    ctx.fillStyle = '#FFFFFF';
+    const border = 4;
+    
+    // Outer squares of corners
     ctx.fillRect(x + border, y + border, sqSize, sqSize);
     ctx.fillRect(x + size - border - sqSize, y + border, sqSize, sqSize);
     ctx.fillRect(x + border, y + size - border - sqSize, sqSize, sqSize);
 
-    ctx.fillStyle = '#0a0514';
-    const innerSqSize = 10;
-    const offset = (sqSize - innerSqSize) / 2;
-    ctx.fillRect(x + border + offset, y + border + offset, innerSqSize, innerSqSize);
-    ctx.fillRect(x + size - border - sqSize + offset, y + border + offset, innerSqSize, innerSqSize);
-    ctx.fillRect(x + border + offset, y + size - border - sqSize + offset, innerSqSize, innerSqSize);
-
-    // Fill inner pixels randomly
+    // White inner part of corner squares
     ctx.fillStyle = '#FFFFFF';
+    const midSqSize = 12;
+    const midOffset = (sqSize - midSqSize) / 2;
+    ctx.fillRect(x + border + midOffset, y + border + midOffset, midSqSize, midSqSize);
+    ctx.fillRect(x + size - border - sqSize + midOffset, y + border + midOffset, midSqSize, midSqSize);
+    ctx.fillRect(x + border + midOffset, y + size - border - sqSize + midOffset, midSqSize, midSqSize);
+
+    // Dark center of corner squares
+    ctx.fillStyle = '#0A243F';
+    const innerSqSize = 6;
+    const innerOffset = (sqSize - innerSqSize) / 2;
+    ctx.fillRect(x + border + innerOffset, y + border + innerOffset, innerSqSize, innerSqSize);
+    ctx.fillRect(x + size - border - sqSize + innerOffset, y + border + innerOffset, innerSqSize, innerSqSize);
+    ctx.fillRect(x + border + innerOffset, y + size - border - sqSize + innerOffset, innerSqSize, innerSqSize);
+
+    // Fill inner pixels randomly with #0A243F
+    ctx.fillStyle = '#0A243F';
     const pSize = 3;
-    for (let px = x + border + sqSize; px < x + size - border; px += pSize) {
+    for (let px = x + border; px < x + size - border; px += pSize) {
         for (let py = y + border; py < y + size - border; py += pSize) {
             // Avoid overlaying corner squares
-            const isLeftCol = px < x + border + sqSize + 4;
-            const isTopRow = py < y + border + sqSize + 4;
-            const isBottomRow = py > y + size - border - sqSize - 4;
+            const isLeftCol = px < x + border + sqSize + 2;
+            const isRightCol = px > x + size - border - sqSize - 2;
+            const isTopRow = py < y + border + sqSize + 2;
+            const isBottomRow = py > y + size - border - sqSize - 2;
             if (isLeftCol && (isTopRow || isBottomRow)) continue;
-            if (px > x + size - border - sqSize - 4 && isTopRow) continue;
+            if (isRightCol && isTopRow) continue;
 
-            if (Math.random() > 0.55) {
+            if (Math.random() > 0.5) {
                 ctx.fillRect(px, py, pSize, pSize);
             }
         }
@@ -756,21 +766,59 @@ function downloadImage() {
 }
 
 // Share on X
-function shareOnX() {
+async function shareOnX() {
     if (!state.image) return;
 
-    // Compose Tweet Content
-    const caption = `Just generated my HH Goa 2026 ${state.format === 'A' ? 'PFP Frame' : 'Builder Card'}! Let's build! 🌊🚀 %23FrameInGoa %23HHGoa`;
-    const shareUrl = window.location.href; // Will fallback to current browser URL
+    const originalBtnText = el.shareBtn.innerHTML;
     
-    const xIntent = `https://twitter.com/intent/tweet?text=${caption}&url=${encodeURIComponent(shareUrl)}`;
-    
-    // Note: Twitter web intents do not support attaching local canvas images programmatically.
-    // We open Twitter and remind the user to drag/upload their downloaded file.
-    window.open(xIntent, '_blank');
-    
-    // Alert prompt tip
-    alert("Twitter opened in a new tab! Please attach your downloaded image to make your post stand out on X! 🚀");
+    try {
+        // Change button to loading state
+        el.shareBtn.disabled = true;
+        el.shareBtn.innerHTML = `
+            <svg class="btn-icon spinning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px;">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path>
+            </svg>
+            Generating link...
+        `;
+
+        const dataUrl = el.canvas.toDataURL('image/png');
+
+        const response = await fetch('/api/share', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                image: dataUrl,
+                name: state.userName
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error('API request failed');
+        }
+
+        const data = await response.json();
+        
+        // Construct share URL pointing to our rewrite path /share/:id
+        const shareUrl = `${window.location.origin}/share/${data.shareId}`;
+        const caption = `Just generated my HH Goa 2026 ${state.format === 'A' ? 'PFP Frame' : 'Builder Card'}! Let's build! 🌊🚀 %23FrameInGoa`;
+        
+        const xIntent = `https://twitter.com/intent/tweet?text=${caption}&url=${encodeURIComponent(shareUrl)}`;
+        window.open(xIntent, '_blank');
+    } catch (err) {
+        console.warn('Dynamic sharing failed (using fallback method):', err);
+        
+        // Fallback to manual share
+        const caption = `Just generated my HH Goa 2026 ${state.format === 'A' ? 'PFP Frame' : 'Builder Card'}! Let's build! 🌊🚀 %23FrameInGoa`;
+        const shareUrl = window.location.origin;
+        const xIntent = `https://twitter.com/intent/tweet?text=${caption}&url=${encodeURIComponent(shareUrl)}`;
+        
+        window.open(xIntent, '_blank');
+        alert("Link generation failed. Twitter opened! Please attach your downloaded image to your post to display your card. 🚀");
+    } finally {
+        el.shareBtn.disabled = false;
+        el.shareBtn.innerHTML = originalBtnText;
+    }
 }
 
 // Run

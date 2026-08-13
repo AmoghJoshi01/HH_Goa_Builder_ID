@@ -26,7 +26,47 @@
     <div class="bg-glow bg-glow-2"></div>
     <div class="bg-glow bg-glow-3"></div>
 
-    <div class="container">
+    <!-- LANDING VIEW (Home Page) -->
+    <div id="landingView" class="landing-container">
+        <div class="landing-graphics">
+            <!-- Glowing Sun -->
+            <div class="landing-sun"></div>
+            <!-- Palm/Wave SVG at the bottom -->
+            <svg class="landing-waves" viewBox="0 0 1440 320" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0,288L60,266.7C120,245,240,203,360,192C480,181,600,203,720,218.7C840,235,960,245,1080,229.3C1200,213,1320,171,1380,149.3L1440,128L1440,320L1380,320C1320,320,1200,320,1080,320C960,320,840,320,720,320C600,320,480,320,360,320C240,320,120,320,60,320L0,320Z" fill="url(#wave-gradient-1)" opacity="0.5"/>
+                <path d="M0,192L60,202.7C120,213,240,235,360,224C480,213,600,171,720,165.3C840,160,960,192,1080,208C1200,224,1320,224,1380,224L1440,224L1440,320L1380,320C1320,320,1200,320,1080,320C960,320,840,320,720,320C600,320,480,320,360,320C240,320,120,320,60,320L0,320Z" fill="url(#wave-gradient-2)" opacity="0.85"/>
+                <defs>
+                    <linearGradient id="wave-gradient-1" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="var(--sky-blue)" stop-opacity="0.3"/>
+                        <stop offset="100%" stop-color="var(--sky-blue)" stop-opacity="0.6"/>
+                    </linearGradient>
+                    <linearGradient id="wave-gradient-2" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="var(--sky-blue)" stop-opacity="0.6"/>
+                        <stop offset="100%" stop-color="var(--sky-blue)" stop-opacity="0.95"/>
+                    </linearGradient>
+                </defs>
+            </svg>
+        </div>
+        
+        <div class="landing-content">
+            <div class="landing-badge">
+                <span class="live-dot"></span>
+                <span>HH GOA 2026</span>
+            </div>
+            <h1 class="landing-title">BUILDER PROFILE GENERATOR</h1>
+            <p class="landing-description">Get ready for the hacker house. Create your customized X PFP overlay frame or builder badge ID card in seconds.</p>
+            <button id="startBuilderBtn" class="btn btn-landing-cta">
+                Build your own card
+                <svg class="btn-icon-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- BUILDER VIEW (Main App) -->
+    <div id="builderView" class="container hidden">
         <!-- Header -->
         <header>
             <div class="brand">
@@ -134,7 +174,7 @@
                             <select id="userStack" class="select-input">
                                 <option value="Frontend Wizard">Frontend Wizard</option>
                                 <option value="Rust / Backend Dev">Rust / Backend Dev</option>
-                                <option value="Solidity / Smart Contracts">Solidity Smart Contracts</option>
+                                <option value="Solidity / Smart Contracts">Solidity / Smart Contracts</option>
                                 <option value="AI / ML Engineer">AI / ML Engineer</option>
                                 <option value="UI/UX Product Designer">UI/UX Product Designer</option>
                                 <option value="DeFi Degen / Quant">DeFi Degen / Quant</option>
