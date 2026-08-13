@@ -597,7 +597,6 @@ function drawFormatB() {
     ctx.restore();
 
     // 5. Draw Branded Graphic Outlines (Coconut Trees & Fishing Boats)
-    drawCoconutTree(ctx, 25, 480, 1.0);
     drawCoconutTree(ctx, 1060, 80, 0.9);
     drawFishingBoat(ctx, 425, 570, 0.8);
     drawFishingBoat(ctx, 1000, 480, 0.7);
