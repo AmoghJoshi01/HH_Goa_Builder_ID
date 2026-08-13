@@ -198,6 +198,17 @@
                             </div>
                             <input type="text" id="builderTitle" maxlength="30" placeholder="e.g. Neural Wavesurfer" class="text-input">
                         </div>
+
+                        <!-- Optional QR Code and Links -->
+                        <div class="form-group" style="display: flex; align-items: center; gap: 0.6rem; margin-top: 1.2rem; margin-bottom: 0.8rem;">
+                            <input type="checkbox" id="includeQR" checked style="width: auto; cursor: pointer; transform: scale(1.15);">
+                            <label for="includeQR" style="margin-bottom: 0; cursor: pointer; user-select: none;">Include QR code for links/socials</label>
+                        </div>
+
+                        <div class="form-group" id="qrLinkGroup">
+                            <label for="qrLink">Links / Socials URL</label>
+                            <input type="url" id="qrLink" placeholder="https://x.com/yourusername" class="text-input" value="https://hhgoa.com">
+                        </div>
                     </div>
 
                     <!-- Output & Export Options -->

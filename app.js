@@ -13,7 +13,10 @@ let state = {
     format: 'A', // 'A' or 'B'
     userName: '',
     userStack: 'Frontend Wizard',
-    builderTitle: ''
+    builderTitle: '',
+    includeQR: true,
+    qrLink: 'https://hhgoa.com',
+    qrImageElement: null
 };
 
 // Config Constants
@@ -61,7 +64,10 @@ const el = {
     landingView: document.getElementById('landingView'),
     builderView: document.getElementById('builderView'),
     startBuilderBtn: document.getElementById('startBuilderBtn'),
-    backToHomeBtn: document.getElementById('backToHomeBtn')
+    backToHomeBtn: document.getElementById('backToHomeBtn'),
+    includeQR: document.getElementById('includeQR'),
+    qrLink: document.getElementById('qrLink'),
+    qrLinkGroup: document.getElementById('qrLinkGroup')
 };
 
 const ctx = el.canvas.getContext('2d');
@@ -70,6 +76,7 @@ const ctx = el.canvas.getContext('2d');
 function init() {
     setupEventListeners();
     generateHackerTitle();
+    updateQRImage();
 }
 
 // Event Listeners
@@ -85,6 +92,22 @@ function setupEventListeners() {
     el.backToHomeBtn.addEventListener('click', () => {
         el.builderView.classList.add('hidden');
         el.landingView.classList.remove('hidden');
+    });
+
+    // Optional QR Checkbox and URL input
+    el.includeQR.addEventListener('change', (e) => {
+        state.includeQR = e.target.checked;
+        if (state.includeQR) {
+            el.qrLinkGroup.classList.remove('hidden');
+        } else {
+            el.qrLinkGroup.classList.add('hidden');
+        }
+        updateQRImage(); // will trigger redraw
+    });
+
+    el.qrLink.addEventListener('input', (e) => {
+        state.qrLink = e.target.value;
+        updateQRImage();
     });
 
     // Tab switching
@@ -165,6 +188,34 @@ function generateHackerTitle() {
     const noun = NOUNS[Math.floor(Math.random() * NOUNS.length)];
     state.builderTitle = `${adjective} ${noun}`;
     el.builderTitle.value = state.builderTitle;
+}
+
+// Dynamic QR Code Loader using public CORS-enabled API
+let qrDebounceTimeout;
+function updateQRImage() {
+    if (!state.includeQR || !state.qrLink.trim()) {
+        state.qrImageElement = null;
+        draw();
+        return;
+    }
+    
+    clearTimeout(qrDebounceTimeout);
+    qrDebounceTimeout = setTimeout(() => {
+        // Fetch a high-quality QR code matching the dark-green theme (#041c0f)
+        const url = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&color=041c0f&bgcolor=ffffff&data=${encodeURIComponent(state.qrLink.trim())}`;
+        const img = new Image();
+        img.crossOrigin = "anonymous"; // prevent canvas tainting for downloads/sharing
+        img.onload = () => {
+            state.qrImageElement = img;
+            draw();
+        };
+        img.onerror = () => {
+            console.warn("Failed to load real QR code from API, falling back to mock QR pattern");
+            state.qrImageElement = null;
+            draw();
+        };
+        img.src = url;
+    }, 300);
 }
 
 // Set formatting mode (Format A vs B)
@@ -577,18 +628,29 @@ function drawFormatB() {
     drawBadgeField("HACKER TITLE", state.builderTitle.toUpperCase(), detailsX, startDetailsY + (rowHeight * 2), '#D9267C', '24px "Outfit", sans-serif');
 
     // 4. Decorative Elements (QR code, barcode, dates)
-    // Mock QR Code
+    // 4. Optional QR code
     const qrX = detailsX;
     const qrY = 525;
-    drawMockQRCode(qrX, qrY, 70);
+    let detailsOffset = 0;
 
-    // Badge Serial & Location
+    if (state.includeQR) {
+        detailsOffset = 90; // offset details text to the right to make space for QR
+        if (state.qrImageElement) {
+            // Draw real scannable QR Code
+            ctx.drawImage(state.qrImageElement, qrX, qrY, 70, 70);
+        } else {
+            // Draw fallback mock QR Code if image is loading
+            drawMockQRCode(qrX, qrY, 70);
+        }
+    }
+
+    // Badge Serial & Location (Auto-aligned dynamically)
     ctx.save();
     ctx.font = '500 12px "Space Grotesk", monospace';
     ctx.fillStyle = '#92C5A5';
-    ctx.fillText('STATUS // CERTIFIED BUILDER', qrX + 90, qrY + 20);
-    ctx.fillText('LOC // GOA, INDIA', qrX + 90, qrY + 40);
-    ctx.fillText('DATE // 28-31 OCT 2026', qrX + 90, qrY + 60);
+    ctx.fillText('STATUS // CERTIFIED BUILDER', qrX + detailsOffset, qrY + 20);
+    ctx.fillText('LOC // GOA, INDIA', qrX + detailsOffset, qrY + 40);
+    ctx.fillText('DATE // 28-31 OCT 2026', qrX + detailsOffset, qrY + 60);
     ctx.restore();
 
     // 5. Draw Branded Graphic Outlines (Coconut Trees & Fishing Boats)
