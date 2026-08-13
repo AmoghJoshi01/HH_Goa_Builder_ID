@@ -377,16 +377,16 @@ function drawFormatA() {
     ctx.restore();
 
     // 2. Draw Branded Overlay Graphics
-    // Outer Deep Ocean Blue Ring
+    // Outer Canary Yellow Ring
     ctx.save();
-    ctx.strokeStyle = '#0A243F';
+    ctx.strokeStyle = '#FFDE4D';
     ctx.lineWidth = 14;
     ctx.beginPath();
     ctx.arc(size / 2, size / 2, 490, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
 
-    // Inner Bougainvillea Magenta Ring
+    // Inner Bougainvillea Pink Ring
     ctx.save();
     ctx.strokeStyle = '#D9267C';
     ctx.lineWidth = 6;
@@ -400,7 +400,7 @@ function drawFormatA() {
 
     // 3. Draw Header Title Bar / Ribbon at bottom
     ctx.save();
-    // Glassy Ribbon Background (Warm Porto Yellow Tint)
+    // Glassy Ribbon Background (Deep Bottle Green)
     const ribbonY = 880;
     const ribbonH = 130;
     const ribbonW = 760;
@@ -416,9 +416,9 @@ function drawFormatA() {
     ctx.lineTo(ribbonX, ribbonY + 25);
     ctx.closePath();
     
-    ctx.fillStyle = 'rgba(250, 245, 214, 0.95)';
+    ctx.fillStyle = 'rgba(4, 28, 15, 0.92)';
     ctx.fill();
-    ctx.strokeStyle = '#0A243F';
+    ctx.strokeStyle = '#FFDE4D';
     ctx.lineWidth = 4;
     ctx.stroke();
     ctx.restore();
@@ -427,14 +427,14 @@ function drawFormatA() {
     ctx.save();
     ctx.textAlign = 'center';
     
-    // HH GOA Title (Deep Ocean Blue)
+    // HH GOA Title (Canary Yellow)
     ctx.font = '900 48px "Orbitron", sans-serif';
-    ctx.fillStyle = '#0A243F';
+    ctx.fillStyle = '#FFDE4D';
     ctx.fillText('HH GOA 2026', size / 2, ribbonY + 55);
     
-    // BUILDER sub-header (Palm Canopy Green)
+    // BUILDER sub-header (Bougainvillea Pink)
     ctx.font = '600 24px "Space Grotesk", monospace';
-    ctx.fillStyle = '#15803D';
+    ctx.fillStyle = '#D9267C';
     ctx.letterSpacing = '8px';
     ctx.fillText('BUILDER', size / 2 + 4, ribbonY + 98); // shift offset slightly for letterSpacing centering
     ctx.restore();
@@ -446,15 +446,15 @@ function drawFormatB() {
     const H = 675;
 
     // 1. Draw Card Background
-    // Porto Yellow (tinted) gradient
+    // Deep Bottle Green gradient
     const cardGrad = ctx.createLinearGradient(0, 0, W, H);
-    cardGrad.addColorStop(0, '#FAF5D6');
-    cardGrad.addColorStop(1, '#FFFEEB');
+    cardGrad.addColorStop(0, '#041C0F');
+    cardGrad.addColorStop(1, '#010E07');
     ctx.fillStyle = cardGrad;
     ctx.fillRect(0, 0, W, H);
 
-    // Technical Grid Lines (Deep Ocean Blue)
-    ctx.strokeStyle = 'rgba(10, 36, 63, 0.04)';
+    // Technical Grid Lines (Canary Yellow)
+    ctx.strokeStyle = 'rgba(255, 222, 77, 0.04)';
     ctx.lineWidth = 1;
     const gridSize = 45;
     for (let x = 0; x < W; x += gridSize) {
@@ -470,11 +470,11 @@ function drawFormatB() {
         ctx.stroke();
     }
 
-    // Diagonal Accent Bar on Right Side (Magenta to Palm Green)
+    // Diagonal Accent Bar on Right Side (Pink to Yellow)
     ctx.save();
     const grad = ctx.createLinearGradient(W - 80, 0, W, H);
-    grad.addColorStop(0, '#D9267C'); // Bougainvillea Magenta
-    grad.addColorStop(1, '#15803D'); // Palm Canopy Green
+    grad.addColorStop(0, '#D9267C'); // Bougainvillea Pink
+    grad.addColorStop(1, '#FFDE4D'); // Canary Yellow
     ctx.fillStyle = grad;
     ctx.beginPath();
     ctx.moveTo(W - 40, 0);
@@ -519,9 +519,9 @@ function drawFormatB() {
     ctx.drawImage(state.image, -drawW / 2, -drawH / 2, drawW, drawH);
     ctx.restore();
 
-    // Photo Box Border (Deep Ocean Blue)
+    // Photo Box Border (Canary Yellow)
     ctx.save();
-    ctx.strokeStyle = '#0A243F';
+    ctx.strokeStyle = '#FFDE4D';
     ctx.lineWidth = 4;
     ctx.strokeRect(photoX, photoY, photoW, photoH);
     ctx.restore();
@@ -532,20 +532,20 @@ function drawFormatB() {
     // 3. Right Panel - Badge Details
     const detailsX = 510;
     
-    // "HH GOA 2026" Brand Title (Deep Ocean Blue)
+    // "HH GOA 2026" Brand Title (Canary Yellow)
     ctx.save();
     ctx.font = '900 58px "Orbitron", sans-serif';
-    ctx.fillStyle = '#0A243F';
+    ctx.fillStyle = '#FFDE4D';
     ctx.fillText('HH GOA 2026', detailsX, 135);
     
     ctx.font = '600 15px "Space Grotesk", monospace';
-    ctx.fillStyle = '#15803D'; // Palm Canopy Green
+    ctx.fillStyle = '#D9267C'; // Bougainvillea Pink
     ctx.letterSpacing = '4px';
     ctx.fillText('HACKER HOUSE // BUILDER PASS', detailsX, 170);
     ctx.restore();
 
     // Fields Divider
-    ctx.strokeStyle = 'rgba(10, 36, 63, 0.12)';
+    ctx.strokeStyle = 'rgba(255, 222, 77, 0.15)';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(detailsX, 205);
@@ -556,14 +556,14 @@ function drawFormatB() {
     const startDetailsY = 250;
     const rowHeight = 90;
 
-    // Field 1: Name (Deep Ocean Blue)
+    // Field 1: Name (White)
     const nameVal = state.userName.trim() ? state.userName.toUpperCase() : "ANONYMOUS BUILDER";
-    drawBadgeField("NAME / ALIAS", nameVal, detailsX, startDetailsY, '#0A243F', '38px "Orbitron", sans-serif');
+    drawBadgeField("NAME / ALIAS", nameVal, detailsX, startDetailsY, '#FFFFFF', '38px "Orbitron", sans-serif');
 
-    // Field 2: Primary Stack (Palm Canopy Green)
-    drawBadgeField("PRIMARY STACK", state.userStack.toUpperCase(), detailsX, startDetailsY + rowHeight, '#15803D', '22px "Space Grotesk", monospace');
+    // Field 2: Primary Stack (Canary Yellow)
+    drawBadgeField("PRIMARY STACK", state.userStack.toUpperCase(), detailsX, startDetailsY + rowHeight, '#FFDE4D', '22px "Space Grotesk", monospace');
 
-    // Field 3: Hacker Title (Bougainvillea Magenta)
+    // Field 3: Hacker Title (Bougainvillea Pink)
     drawBadgeField("HACKER TITLE", state.builderTitle.toUpperCase(), detailsX, startDetailsY + (rowHeight * 2), '#D9267C', '24px "Outfit", sans-serif');
 
     // 4. Decorative Elements (QR code, barcode, dates)
@@ -580,7 +580,7 @@ function drawFormatB() {
     // Badge Serial & Location
     ctx.save();
     ctx.font = '500 12px "Space Grotesk", monospace';
-    ctx.fillStyle = '#475569';
+    ctx.fillStyle = '#92C5A5';
     ctx.fillText('SERIAL // #HH-GOA-2026-' + getDeterministicHash(nameVal), qrX + 90, qrY + 20);
     ctx.fillText('LOC // GOA, INDIA', qrX + 90, qrY + 40);
     ctx.fillText('DATE // FEB 12-16, 2026', qrX + 90, qrY + 60);
@@ -592,7 +592,7 @@ function drawBadgeField(label, value, x, y, valColor, valFont) {
     ctx.save();
     // Draw Label
     ctx.font = '500 12px "Space Grotesk", monospace';
-    ctx.fillStyle = '#585068'; // Grayish
+    ctx.fillStyle = '#92C5A5'; // Light Sage Green
     ctx.letterSpacing = '2px';
     ctx.fillText(label, x, y);
 
@@ -605,7 +605,7 @@ function drawBadgeField(label, value, x, y, valColor, valFont) {
 
 function drawCyberBrackets(size) {
     ctx.save();
-    ctx.strokeStyle = 'rgba(10, 36, 63, 0.22)';
+    ctx.strokeStyle = 'rgba(255, 222, 77, 0.22)'; // Canary Yellow
     ctx.lineWidth = 3;
     const bracketSize = 40;
     const pad = 90;
@@ -666,7 +666,7 @@ function drawPhotoBrackets(x, y, w, h) {
 
 function drawMockBarcode(x, y, w, h) {
     ctx.save();
-    ctx.fillStyle = '#0A243F';
+    ctx.fillStyle = '#FFFFFF';
     
     // Seeded random for consistent barcode lines
     let currentX = x;
@@ -692,8 +692,8 @@ function drawMockQRCode(x, y, size) {
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(x, y, size, size);
 
-    // Markers/pattern: #0A243F
-    ctx.fillStyle = '#0A243F';
+    // Markers/pattern: #041C0F
+    ctx.fillStyle = '#041C0F';
     
     const sqSize = 18;
     const border = 4;
@@ -712,15 +712,15 @@ function drawMockQRCode(x, y, size) {
     ctx.fillRect(x + border + midOffset, y + size - border - sqSize + midOffset, midSqSize, midSqSize);
 
     // Dark center of corner squares
-    ctx.fillStyle = '#0A243F';
+    ctx.fillStyle = '#041C0F';
     const innerSqSize = 6;
     const innerOffset = (sqSize - innerSqSize) / 2;
     ctx.fillRect(x + border + innerOffset, y + border + innerOffset, innerSqSize, innerSqSize);
     ctx.fillRect(x + size - border - sqSize + innerOffset, y + border + innerOffset, innerSqSize, innerSqSize);
     ctx.fillRect(x + border + innerOffset, y + size - border - sqSize + innerOffset, innerSqSize, innerSqSize);
 
-    // Fill inner pixels randomly with #0A243F
-    ctx.fillStyle = '#0A243F';
+    // Fill inner pixels randomly with #041C0F
+    ctx.fillStyle = '#041C0F';
     const pSize = 3;
     for (let px = x + border; px < x + size - border; px += pSize) {
         for (let py = y + border; py < y + size - border; py += pSize) {
