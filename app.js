@@ -60,7 +60,8 @@ const el = {
     shareBtn: document.getElementById('shareBtn'),
     landingView: document.getElementById('landingView'),
     builderView: document.getElementById('builderView'),
-    startBuilderBtn: document.getElementById('startBuilderBtn')
+    startBuilderBtn: document.getElementById('startBuilderBtn'),
+    backToHomeBtn: document.getElementById('backToHomeBtn')
 };
 
 const ctx = el.canvas.getContext('2d');
@@ -78,6 +79,12 @@ function setupEventListeners() {
         el.landingView.classList.add('hidden');
         el.builderView.classList.remove('hidden');
         draw();
+    });
+
+    // Back button on builder page
+    el.backToHomeBtn.addEventListener('click', () => {
+        el.builderView.classList.add('hidden');
+        el.landingView.classList.remove('hidden');
     });
 
     // Tab switching
