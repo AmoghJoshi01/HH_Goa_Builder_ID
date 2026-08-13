@@ -577,11 +577,6 @@ function drawFormatB() {
     drawBadgeField("HACKER TITLE", state.builderTitle.toUpperCase(), detailsX, startDetailsY + (rowHeight * 2), '#D9267C', '24px "Outfit", sans-serif');
 
     // 4. Decorative Elements (QR code, barcode, dates)
-    // Dynamic Barcode
-    const barcodeX = W - 380;
-    const barcodeY = 535;
-    drawMockBarcode(barcodeX, barcodeY, 200, 60);
-
     // Mock QR Code
     const qrX = detailsX;
     const qrY = 525;
@@ -591,9 +586,9 @@ function drawFormatB() {
     ctx.save();
     ctx.font = '500 12px "Space Grotesk", monospace';
     ctx.fillStyle = '#92C5A5';
-    ctx.fillText('SERIAL // #HH-GOA-2026-' + getDeterministicHash(nameVal), qrX + 90, qrY + 20);
+    ctx.fillText('STATUS // CERTIFIED BUILDER', qrX + 90, qrY + 20);
     ctx.fillText('LOC // GOA, INDIA', qrX + 90, qrY + 40);
-    ctx.fillText('DATE // FEB 12-16, 2026', qrX + 90, qrY + 60);
+    ctx.fillText('DATE // 28-31 OCT 2026', qrX + 90, qrY + 60);
     ctx.restore();
 
     // 5. Draw Branded Graphic Outlines (Coconut Trees & Fishing Boats)
