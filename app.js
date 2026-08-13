@@ -140,9 +140,12 @@ function setupEventListeners() {
         state.userName = e.target.value;
         draw();
     });
-    el.userStack.addEventListener('change', (e) => {
+    el.userStack.addEventListener('input', (e) => {
         state.userStack = e.target.value;
-        generateHackerTitle();
+        draw();
+    });
+    el.builderTitle.addEventListener('input', (e) => {
+        state.builderTitle = e.target.value;
         draw();
     });
     el.regenerateTitleBtn.addEventListener('click', () => {
@@ -592,6 +595,12 @@ function drawFormatB() {
     ctx.fillText('LOC // GOA, INDIA', qrX + 90, qrY + 40);
     ctx.fillText('DATE // FEB 12-16, 2026', qrX + 90, qrY + 60);
     ctx.restore();
+
+    // 5. Draw Branded Graphic Outlines (Coconut Trees & Fishing Boats)
+    drawCoconutTree(ctx, 25, 480, 1.0);
+    drawCoconutTree(ctx, 1060, 80, 0.9);
+    drawFishingBoat(ctx, 425, 570, 0.8);
+    drawFishingBoat(ctx, 1000, 480, 0.7);
 }
 
 // Helpers for Drawing Elements
@@ -830,3 +839,136 @@ async function shareOnX() {
 
 // Run
 window.addEventListener('DOMContentLoaded', init);
+
+// Coconut Tree Drawing Helper (Yellow outlines only)
+function drawCoconutTree(ctx, x, y, scale) {
+    ctx.save();
+    ctx.strokeStyle = '#FFDE4D';
+    ctx.lineWidth = 2.5;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+
+    // Trunk
+    ctx.beginPath();
+    ctx.moveTo(10, 100);
+    ctx.quadraticCurveTo(0, 50, 20, 0);
+    ctx.moveTo(25, 100);
+    ctx.quadraticCurveTo(15, 50, 25, 0);
+    ctx.stroke();
+
+    // Trunk lines (rings)
+    for (let i = 20; i < 90; i += 15) {
+        ctx.beginPath();
+        ctx.moveTo(7 - (i * 0.05), i);
+        ctx.lineTo(21 - (i * 0.05), i - 3);
+        ctx.stroke();
+    }
+
+    // Leaves originating from (22, 0)
+    const lx = 22;
+    const ly = 0;
+
+    // Leaf 1: Top Left
+    ctx.beginPath();
+    ctx.moveTo(lx, ly);
+    ctx.quadraticCurveTo(-10, -20, -35, -5);
+    ctx.quadraticCurveTo(-15, -5, lx, ly);
+    ctx.stroke();
+
+    // Leaf 2: Mid Left
+    ctx.beginPath();
+    ctx.moveTo(lx, ly);
+    ctx.quadraticCurveTo(-20, 10, -40, 30);
+    ctx.quadraticCurveTo(-15, 15, lx, ly);
+    ctx.stroke();
+
+    // Leaf 3: Top Right
+    ctx.beginPath();
+    ctx.moveTo(lx, ly);
+    ctx.quadraticCurveTo(45, -25, 60, -5);
+    ctx.quadraticCurveTo(35, -5, lx, ly);
+    ctx.stroke();
+
+    // Leaf 4: Mid Right
+    ctx.beginPath();
+    ctx.moveTo(lx, ly);
+    ctx.quadraticCurveTo(50, 15, 55, 35);
+    ctx.quadraticCurveTo(35, 12, lx, ly);
+    ctx.stroke();
+
+    // Leaf 5: Center Top
+    ctx.beginPath();
+    ctx.moveTo(lx, ly);
+    ctx.quadraticCurveTo(20, -40, 15, -55);
+    ctx.quadraticCurveTo(10, -35, lx, ly);
+    ctx.stroke();
+
+    // Coconuts
+    ctx.beginPath();
+    ctx.arc(15, ly + 5, 5, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(28, ly + 8, 4.5, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.restore();
+}
+
+// Fishing Boat Drawing Helper (Yellow outlines only)
+function drawFishingBoat(ctx, x, y, scale) {
+    ctx.save();
+    ctx.strokeStyle = '#FFDE4D';
+    ctx.lineWidth = 2.5;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+
+    // Hull
+    ctx.beginPath();
+    ctx.moveTo(0, 20);
+    ctx.lineTo(60, 20);
+    ctx.lineTo(50, 35);
+    ctx.lineTo(10, 35);
+    ctx.closePath();
+    ctx.stroke();
+
+    // Mast
+    ctx.beginPath();
+    ctx.moveTo(32, 20);
+    ctx.lineTo(32, -25);
+    ctx.stroke();
+
+    // Sails
+    ctx.beginPath();
+    ctx.moveTo(34, -20);
+    ctx.lineTo(55, 15);
+    ctx.lineTo(34, 15);
+    ctx.closePath();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(30, -15);
+    ctx.quadraticCurveTo(15, 0, 10, 15);
+    ctx.lineTo(30, 15);
+    ctx.closePath();
+    ctx.stroke();
+
+    // Flag
+    ctx.beginPath();
+    ctx.moveTo(32, -25);
+    ctx.lineTo(42, -22);
+    ctx.lineTo(32, -19);
+    ctx.stroke();
+
+    // Wave lines below the boat
+    ctx.beginPath();
+    ctx.moveTo(-10, 39);
+    ctx.quadraticCurveTo(15, 34, 40, 39);
+    ctx.quadraticCurveTo(60, 34, 80, 39);
+    ctx.stroke();
+
+    ctx.restore();
+}

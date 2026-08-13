@@ -182,15 +182,7 @@
                         <!-- Stack / Role Selection -->
                         <div class="form-group">
                             <label for="userStack">Primary Stack / Role</label>
-                            <select id="userStack" class="select-input">
-                                <option value="Frontend Wizard">Frontend Wizard</option>
-                                <option value="Rust / Backend Dev">Rust / Backend Dev</option>
-                                <option value="Solidity / Smart Contracts">Solidity / Smart Contracts</option>
-                                <option value="AI / ML Engineer">AI / ML Engineer</option>
-                                <option value="UI/UX Product Designer">UI/UX Product Designer</option>
-                                <option value="DeFi Degen / Quant">DeFi Degen / Quant</option>
-                                <option value="Fullstack Generalist">Fullstack Generalist</option>
-                            </select>
+                            <input type="text" id="userStack" maxlength="25" placeholder="e.g. Frontend Wizard" class="text-input" value="Frontend Wizard">
                         </div>
 
                         <!-- Builder Title Generator -->
@@ -204,7 +196,7 @@
                                     Re-roll
                                 </button>
                             </div>
-                            <input type="text" id="builderTitle" maxlength="30" placeholder="e.g. Neural Wavesurfer" class="text-input" readonly>
+                            <input type="text" id="builderTitle" maxlength="30" placeholder="e.g. Neural Wavesurfer" class="text-input">
                         </div>
                     </div>
 
